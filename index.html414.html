@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spotlight: Further Speaking Practice (30 Игр)</title>
+<style>
+  :root {
+    --bg-grad: linear-gradient(135deg, #FF6B6B 0%, #FFE66D 35%, #4ECDC4 70%, #556270 100%);
+    --card-bg: rgba(255, 255, 255, 0.96);
+    --primary: #FF5E62;
+    --secondary: #00B4DB;
+    --accent: #F7971E;
+    --success: #2ECC71;
+    --danger: #E74C3C;
+    --text-dark: #2C3E50;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body {
+    margin: 0; padding: 0;
+    background: linear-gradient(120deg, #f6d365 0%, #fda085 25%, #84fab0 55%, #8fd3f4 85%, #a18cd1 100%);
+    background-size: 300% 300%;
+    animation: gradientBG 15s ease infinite;
+    color: var(--text-dark);
+    min-height: 100vh;
+  }
+  @keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  header {
+    background: linear-gradient(90deg, #ff416c, #ff4b2b, #f7971e, #00b09b, #0083b0);
+    color: white; padding: 15px 25px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo-area h1 { margin: 0; font-size: 1.5rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+  .logo-area p { margin: 2px 0 0; font-size: 0.9rem; opacity: 0.95; }
+  .stats-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .stat-pill {
+    background: rgba(255,255,255,0.25); backdrop-filter: blur(5px);
+    padding: 8px 15px; border-radius: 25px; font-weight: bold; font-size: 1rem;
+    border: 2px solid rgba(255,255,255,0.5); display: flex; align-items: center; gap: 6px;
+  }
+  .btn-nav {
+    background: #fff; color: #ff416c; border: none; padding: 9px 16px;
+    border-radius: 20px; font-weight: bold; cursor: pointer; font-size: 0.95rem;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.15); transition: transform 0.2s, background 0.2s;
+  }
+  .btn-nav:hover { transform: scale(1.05); background: #fff9c4; }
+  .container { max-width: 1100px; margin: 25px auto; padding: 0 15px; }
+  .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center; }
+  .tab-btn {
+    padding: 12px 22px; border: none; border-radius: 30px; font-size: 1.05rem;
+    font-weight: bold; cursor: pointer; color: white;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15); transition: 0.25s;
+  }
+  .tab-btn.t-games { background: linear-gradient(45deg, #FF512F, #DD2476); }
+  .tab-btn.t-cheat { background: linear-gradient(45deg, #11998e, #38ef7d); }
+  .tab-btn.t-gift { background: linear-gradient(45deg, #F7971E, #FFD200); color: #333; }
+  .tab-btn.t-cert { background: linear-gradient(45deg, #4776E6, #8E54E9); }
+  .tab-btn.active { transform: scale(1.08); outline: 3px solid #fff; }
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.4s; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Game Grid */
+  .games-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 15px;
+  }
+  .game-card {
+    background: var(--card-bg); border-radius: 18px; padding: 16px;
+    text-align: center; cursor: pointer; position: relative;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.12); transition: 0.25s;
+    border-bottom: 5px solid #ff5e62;
+  }
+  .game-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+  .game-card.completed { border-bottom-color: #2ecc71; background: #f0fff4; }
+  .game-num {
+    display: inline-block; background: linear-gradient(45deg, #ff5e62, #ff9966);
+    color: white; font-weight: bold; padding: 4px 12px; border-radius: 12px; font-size: 0.85rem;
+  }
+  .game-card.completed .game-num { background: #2ecc71; }
+  .game-icon { font-size: 2.3rem; margin: 8px 0; }
+  .game-title { font-weight: bold; font-size: 1rem; margin: 5px 0; color: #2c3e50; }
+  .game-topic { font-size: 0.8rem; color: #7f8c8d; }
+  .game-stars { margin-top: 8px; font-weight: bold; color: #f39c12; font-size: 0.9rem; }
+
+  /* Active Game Area */
+  .play-box {
+    background: var(--card-bg); border-radius: 24px; padding: 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2); text-align: center;
+    max-width: 800px; margin: 0 auto; border: 4px solid #fff;
+  }
+  .play-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 15px; border-bottom: 2px dashed #eee; padding-bottom: 10px;
+  }
+  .question-text { font-size: 1.35rem; font-weight: bold; margin: 18px 0; color: #2c3e50; line-height: 1.4; }
+  .audio-btn {
+    background: linear-gradient(45deg, #00c6ff, #0072ff); color: white; border: none;
+    padding: 10px 20px; border-radius: 25px; font-size: 1rem; font-weight: bold;
+    cursor: pointer; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,114,255,0.3);
+  }
+  .audio-btn:hover { transform: scale(1.05); }
+  .options-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 15px;
+  }
+  .opt-btn {
+    background: linear-gradient(180deg, #ffffff, #f1f5f9); border: 3px solid #cbd5e1;
+    border-radius: 16px; padding: 14px 18px; font-size: 1.1rem; font-weight: bold;
+    cursor: pointer; transition: 0.2s; color: #1e293b;
+  }
+  .opt-btn:hover { border-color: #3b82f6; background: #eff6ff; transform: scale(1.02); }
+  .opt-btn.correct { background: #dcfce7; border-color: #22c55e; color: #15803d; }
+  .opt-btn.wrong { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+
+  /* Builder / Scramble */
+  .word-bank, .answer-slots {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+    min-height: 56px; padding: 12px; border-radius: 16px; margin: 12px 0;
+  }
+  .answer-slots { background: #f8fafc; border: 3px dashed #94a3b8; }
+  .word-bank { background: #fffbeb; border: 2px solid #fde68a; }
+  .word-chip {
+    background: linear-gradient(45deg, #6366f1, #8b5cf6); color: white;
+    padding: 10px 16px; border-radius: 12px; font-weight: bold; font-size: 1.05rem;
+    cursor: pointer; user-select: none; box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+  }
+  .word-chip.used { opacity: 0.35; pointer-events: none; }
+  .slot-chip {
+    background: linear-gradient(45deg, #ec4899, #f43f5e); color: white;
+    padding: 10px 16px; border-radius: 12px; font-weight: bold; font-size: 1.05rem;
+    cursor: pointer;
+  }
+  .input-box {
+    padding: 12px 18px; font-size: 1.2rem; border: 3px solid #3b82f6;
+    border-radius: 14px; width: 80%; max-width: 400px; text-align: center; font-weight: bold;
+  }
+  .feedback-msg {
+    margin-top: 15px; font-size: 1.2rem; font-weight: bold; min-height: 30px;
+  }
+
+  /* Cheat Sheet */
+  .cheat-card {
+    background: var(--card-bg); border-radius: 20px; padding: 22px; margin-bottom: 20px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12); border-left: 8px solid #ff5e62;
+  }
+  .cheat-card h2 { margin-top: 0; color: #e11d48; }
+  .phrase-row {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    padding: 10px 14px; border-bottom: 1px solid #f1f5f9; gap: 10px;
+  }
+  .phrase-row:hover { background: #fff8f1; border-radius: 10px; }
+  .en-phrase { font-weight: bold; font-size: 1.1rem; color: #0f172a; }
+  .ru-phrase { color: #475569; font-size: 1rem; }
+  .mini-speak {
+    background: #10b981; color: white; border: none; border-radius: 50%;
+    width: 34px; height: 34px; cursor: pointer; font-size: 1rem;
+  }
+
+  /* Gift Box */
+  .gift-stage {
+    background: var(--card-bg); border-radius: 24px; padding: 30px; text-align: center;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+  }
+  .chest-box {
+    font-size: 6rem; cursor: pointer; display: inline-block;
+    transition: transform 0.3s; user-select: none;
+  }
+  .chest-box:hover { transform: scale(1.12) rotate(3deg); }
+  .prizes-shelf {
+    display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-top: 20px;
+  }
+  .prize-item {
+    background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 3px solid #f59e0b;
+    border-radius: 16px; padding: 15px; width: 150px; text-align: center;
+  }
+  .prize-item.locked { filter: grayscale(1); opacity: 0.5; border-color: #cbd5e1; }
+
+  /* Certificate */
+  .cert-wrapper {
+    background: #fff; padding: 20px; border-radius: 20px; max-width: 820px; margin: 0 auto;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+  .certificate {
+    border: 12px double #f59e0b;
+    background: radial-gradient(circle, #ffffff 60%, #fef3c7 100%);
+    padding: 35px 25px; text-align: center; position: relative; border-radius: 12px;
+  }
+  .cert-title {
+    font-size: 2.4rem; font-weight: 900; color: #d97706;
+    text-transform: uppercase; letter-spacing: 2px; margin: 10px 0;
+  }
+  .cert-sub { font-size: 1.2rem; color: #475569; margin-bottom: 20px; }
+  .cert-name-input {
+    font-size: 1.8rem; font-weight: bold; text-align: center; border: none;
+    border-bottom: 3px solid #0284c7; background: transparent; color: #0369a1;
+    width: 80%; max-width: 450px; padding: 5px; margin: 10px 0;
+  }
+  .cert-stats { font-size: 1.2rem; font-weight: bold; color: #15803d; margin: 15px 0; }
+  .cert-seal { font-size: 4rem; margin-top: 10px; }
+
+  @media print {
+    body * { visibility: hidden; }
+    #cert-print-area, #cert-print-area * { visibility: visible; }
+    #cert-print-area { position: absolute; left: 0; top: 0; width: 100%; }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="no-print">
+  <div class="logo-area">
+    <h1>🌈 Spotlight: Further Speaking Practice</h1>
+    <p>30 Ярких Игр • Стр. 90–91 (Просьбы, Семья, Подарки, Меню)</p>
+  </div>
+  <div class="stats-bar">
+    <div class="stat-pill">⭐ Звёзды: <span id="star-count">0</span> / 300</div>
+    <div class="stat-pill">🏆 Игры: <span id="done-count">0</span> / 30</div>
+    <button class="btn-nav" onclick="toggleMusic()" id="music-btn">🎵 Музыка: ВКЛ</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs no-print">
+    <button class="tab-btn t-games active" onclick="switchTab('games')">🎮 30 Игр</button>
+    <button class="tab-btn t-cheat" onclick="switchTab('cheat')">📖 Шпаргалка (RU)</button>
+    <button class="tab-btn t-gift" onclick="switchTab('gift')">🎁 Сундук Подарков</button>
+    <button class="tab-btn t-cert" onclick="switchTab('cert')">🎓 Сертификат</button>
+  </div>
+
+  <!-- TAB 1: 30 GAMES -->
+  <div id="tab-games" class="section active">
+    <div id="grid-view" class="games-grid"></div>
+    <div id="play-view" class="play-box" style="display:none;">
+      <div class="play-header">
+        <button class="btn-nav" onclick="closeGame()">⬅ К списку 30 игр</button>
+        <span id="play-badge" class="game-num">Игра 1 / 30</span>
+        <span style="font-weight:bold; color:#f59e0b;">+10 ⭐</span>
+      </div>
+      <div id="play-content"></div>
+      <div id="feedback" class="feedback-msg"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: CHEAT SHEET -->
+  <div id="tab-cheat" class="section">
+    <div class="cheat-card">
+      <h2>1. Making requests — Вежливые просьбы (Стр. 90)</h2>
+      <div class="phrase-row"><span class="en-phrase">Can you give me your red pencil for a minute, please?</span><span class="ru-phrase">Можешь дать мне свой красный карандаш на минутку, пожалуйста?</span><button class="mini-speak" onclick="speak('Can you give me your red pencil for a minute, please?')">🔊</button></div>
+      <div class="phrase-row"><span class="en-phrase">Sure. Here you are.</span><span class="ru-phrase">Конечно. Вот, возьми.</span><button class="mini-speak" onclick="speak('Sure. Here you are.')">🔊</button></div>
+      <div class="phrase-row"><span class="en-phrase">Thank you. — You're welcome.</span><span class="ru-phrase">Спасибо. — Пожалуйста (Не за что).</span><button class="mini-speak" onclick="speak('Thank you. You are welcome.')">🔊</button></div>
+      <div class="phrase-row"><span class="en-phrase">Can you give me a rubber and a ruler, please?</span><span class="ru-phrase">Можешь дать мне ластик и линейку, пожалуйста?</span><button class="mini-speak" onclick="speak('Can you give me a rubber and a ruler, please?')">🔊</button></div>
+      <div class="phrase-row"><span class="en-phrase">Sorry, I haven't got a ruler, but I've got a rubber.</span><span class="ru-phrase">Извини, у меня нет линейки, но у меня есть ластик.</span><button class="mini-speak" onclick="speak('Sorry, I have not got a ruler, but I have got a rubber.')">🔊</button></div>
+    </div>
+
+    <div class="cheat-card" style="border-left-color:#10b981;">
+      <h2>2. Talking about your family — Разговор о семье (Стр. 90)</h2>
+      <div class="phrase-row"><span class="en-phrase">Who's that? — That's my mum!</span><span class="ru-phrase">Кто это? — Это моя мама!</span><button class="mini-speak" onclick="speak('Who is that? That is my mum!')">🔊</button></div>
+      <div class="phrase-row"><span class="en-phrase">Who's the girl next to her?</span><span class="ru-phrase">Кто эта девочка рядом с ней?</span><button class="mini-speak" onclick="speak('Who is the girl next to her?')">🔊</button></div>
+      <div class="phrase-row"><span class="en-phrase">That's my sister, Olga!</span><span class="ru-phrase">Это моя сестра, Ольга!</span><button class="mini-speak" onclick="speak('That is my sister, Olga!')">🔊</button></div>
+      <div class="phrase-row"><span class="en-phrase">She's very beautiful.</span><span class="ru-phrase">Она очень красивая.</span><button class="mini-speak" onclick="speak('She is very beautiful.')">🔊</button></div>
+    </div>
+
+    <div class="cheat-card" style="border-left-color:#f59e0b;">
+      <h2>3. Offering and thanking — Подарки и благодарность (Стр. 90)</h2>
+      <div class="phrase-row"><span class="en-phrase">Happy Birthday to you, Olya! This is for you!</span><span class="ru-phrase">С днём рождения тебя, Оля! Это для тебя!</span><button class="mini-speak" onclick="speak('Happy Birthday to you, Olya! This is for you!')">🔊</button></div>
+      <div class="phrase-row"><span class="en-phrase">Oh, how sweet! What is it?</span><span class="ru-phrase">О, как мило! Что это?</span><button class="mini-speak" onclick="speak('Oh, how sweet! What is it?')">🔊</button></div>
+      <div class="phrase-row"><span class="en-phrase">It's a doll! — It's lovely! Thank you!</span><span class="ru-phrase">Это кукла! — Она чудесная! Спасибо!</span><button class="mini-speak" onclick="speak('It is a doll! It is lovely! Thank you!')">🔊</button></div>
+    </div>
+
+    <div class="cheat-card" style="border-left-color:#3b82f6;">
+      <h2>4. Ordering food & Menu — Заказ еды и Меню (Стр. 91)</h2>
+      <div class="phrase-row"><span class="en-phrase">Hi! Can I help you?</span><span class="ru-phrase">Привет! Могу я вам помочь?</span><button class="mini-speak" onclick="speak('Hi! Can I help you?')">🔊</button></div>
+      <div class="phrase-row"><span class="en-phrase">Yes. Can I have two burgers and two lemonades, please?</span><span class="ru-phrase">Да. Можно мне два бургера и два лимонада, пожалуйста?</span><button class="mini-speak" onclick="speak('Yes. Can I have two burgers and two lemonades, please?')">🔊</button></div>
+      <div class="phrase-row"><span class="en-phrase">Anything else? — Yes. Can I have some chips, please?</span><span class="ru-phrase">Что-нибудь ещё? — Да. Можно мне немного картошки фри, пожалуйста?</span><button class="mini-speak" onclick="speak('Anything else? Yes. Can I have some chips, please?')">🔊</button></div>
+      <div class="phrase-row"><span class="en-phrase">Yes, of course. — How much is it?</span><span class="ru-phrase">Да, конечно. — Сколько это стоит?</span><button class="mini-speak" onclick="speak('Yes, of course. How much is it?')">🔊</button></div>
+      <div class="phrase-row"><span class="en-phrase">That's 100 rubles. — Here you are. — Thanks.</span><span class="ru-phrase">С вас 100 рублей. — Вот, возьмите. — Спасибо.</span><button class="mini-speak" onclick="speak('That is 100 rubles. Here you are. Thanks.')">🔊</button></div>
+      <div class="phrase-row"><span class="en-phrase">Menu: Burger (£3), Pizza (£5), Sausages (£5), Chicken (£7), Rice (£3), Chips (£2)</span><span class="ru-phrase">Еда: Бургер, Пицца, Сосиски, Курица, Рис, Картошка фри</span><button class="mini-speak" onclick="speak('Burger, Pizza, Sausages, Chicken, Rice, Chips')">🔊</button></div>
+      <div class="phrase-row"><span class="en-phrase">Drinks & Desserts: Lemonade (£1), Orange Juice (£1.50), Water (£1), Ice cream (£1), Jelly (£1)</span><span class="ru-phrase">Напитки и десерты: Лимонад, Апельсиновый сок, Вода, Мороженое, Желе</span><button class="mini-speak" onclick="speak('Lemonade, Orange Juice, Water, Ice cream, Jelly')">🔊</button></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: GIFTS -->
+  <div id="tab-gift" class="section">
+    <div class="gift-stage">
+      <h2>🎁 Волшебный Сундук Подарков</h2>
+      <p>Набирай звёзды в 30 играх и открывай подарки каждые 50 звёзд!</p>
+      <div class="chest-box" onclick="openChest()">🧰</div>
+      <p id="chest-status" style="font-weight:bold; font-size:1.2rem; color:#d97706;">Нажми на сундук, чтобы проверить награды!</p>
+      <div class="prizes-shelf" id="prizes-shelf"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: CERTIFICATE -->
+  <div id="tab-cert" class="section">
+    <div class="cert-wrapper" id="cert-print-area">
+      <div class="certificate">
+        <div style="font-size:3rem;">🌟🏆🌟</div>
+        <div class="cert-title">СЕРТИФИКАТ</div>
+        <div class="cert-sub">Награждается юный знаток английского языка</div>
+        <input type="text" class="cert-name-input" id="student-name" placeholder="Введи своё имя и фамилию...">
+        <p style="font-size:1.1rem; max-width:600px; margin:15px auto; line-height:1.5;">
+          за успешное прохождение интерактивного тренажёра из <strong>30 игр</strong> по курсу
+          <strong>Spotlight (Further Speaking Practice, стр. 90–91)</strong>!
+        </p>
+        <div class="cert-stats">
+          Собрано звёзд: <span id="cert-stars">0</span> из 300 ⭐ | Пройдено игр: <span id="cert-games">0</span> из 30
+        </div>
+        <div class="cert-seal">🎖️</div>
+        <p style="font-size:0.9rem; color:#64748b;">Отличная работа! Keep up the great work!</p>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top:20px;" class="no-print">
+      <button class="btn-nav" style="font-size:1.1rem; padding:12px 25px;" onclick="window.print()">🖨️ Распечатать / Сохранить PDF</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// --- WEB AUDIO SYNTHESIZER (Music + SFX) ---
+let audioCtx = null;
+let musicPlaying = false;
+let musicTimer = null;
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playTone(freq, duration, type='sine', vol=0.08) {
+  initAudio();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+function sfxSuccess() {
+  playTone(523.25, 0.15, 'triangle', 0.12);
+  setTimeout(() => playTone(659.25, 0.15, 'triangle', 0.12), 120);
+  setTimeout(() => playTone(783.99, 0.25, 'triangle', 0.14), 240);
+}
+
+function sfxError() {
+  playTone(220, 0.2, 'sawtooth', 0.08);
+  setTimeout(() => playTone(180, 0.25, 'sawtooth', 0.08), 160);
+}
+
+const melody = [523, 659, 784, 659, 587, 698, 880, 698, 523, 659, 784, 1046, 880, 784, 659, 587];
+let noteIdx = 0;
+
+function toggleMusic() {
+  initAudio();
+  const btn = document.getElementById('music-btn');
+  if (musicPlaying) {
+    musicPlaying = false;
+    clearInterval(musicTimer);
+    btn.textContent = '🎵 Музыка: ВЫКЛ';
+  } else {
+    musicPlaying = true;
+    btn.textContent = '🎵 Музыка: ВКЛ';
+    musicTimer = setInterval(() => {
+      if (musicPlaying) {
+        playTone(melody[noteIdx % melody.length], 0.28, 'sine', 0.035);
+        noteIdx++;
+      }
+    }, 380);
+  }
+}
+
+function speak(text) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-GB';
+    u.rate = 0.92;
+    window.speechSynthesis.speak(u);
+  }
+}
+
+// --- 30 GAMES DATA ---
+const gamesData = [
+  // Block 1: Making Requests (1-7)
+  { id: 1, title: "Красный карандаш", topic: "Making requests", icon: "✏️", type: "choice",
+    q: "Как попросить красный карандаш на минутку?", audio: "Can you give me your red pencil for a minute, please?",
+    opts: ["Can you give me your red pencil for a minute, please?", "Where is my red pencil?", "I haven't got a red pencil."], ans: 0 },
+  { id: 2, title: "Ответ на просьбу", topic: "Making requests", icon: "🤝", type: "choice",
+    q: "Тебе говорят: 'Can you give me a rubber, please?' Что ответить, когда даёшь предмет?", audio: "Sure. Here you are.",
+    opts: ["Sure. Here you are.", "Happy Birthday!", "How much is it?"], ans: 0 },
+  { id: 3, title: "Вежливый ответ", topic: "Making requests", icon: "😊", type: "choice",
+    q: "Тебе сказали 'Thank you.' Что ты ответишь?", audio: "You're welcome.",
+    opts: ["You're welcome.", "Anything else?", "Who's that?"], ans: 0 },
+  { id: 4, title: "Ластик и линейка", topic: "Making requests", icon: "📏", type: "scramble",
+    q: "Собери фразу: «Извини, у меня нет линейки»", audio: "Sorry, I haven't got a ruler.",
+    words: ["Sorry,", "I", "haven't", "got", "a", "ruler."], ansStr: "Sorry, I haven't got a ruler." },
+  { id: 5, title: "Школьные вещи", topic: "Making requests", icon: "🎒", type: "choice",
+    q: "Что означает слово 'rubber' в диалоге на странице 90?", audio: "a rubber and a ruler",
+    opts: ["Ластик", "Линейка", "Точилка"], ans: 0 },
+  { id: 6, title: "Вставь слово", topic: "Making requests", icon: "🧩", type: "choice",
+    q: "Заполни пропуск: 'Sorry, I haven't got a ruler, ___ I've got a rubber.'", audio: "Sorry, I haven't got a ruler, but I've got a rubber.",
+    opts: ["but", "and", "who"], ans: 0 },
+  { id: 7, title: "Аудио-загадка 1", topic: "Making requests", icon: "🎧", type: "audio_choice",
+    q: "Послушай фразу и выбери её перевод:", audio: "Can you give me a rubber and a ruler, please?",
+    opts: ["Можешь дать мне ластик и линейку, пожалуйста?", "У меня есть линейка и карандаш.", "Сколько стоит линейка?"], ans: 0 },
+
+  // Block 2: Talking about family (8-14)
+  { id: 8, title: "Кто это?", topic: "Family", icon: "👨‍👩‍👧", type: "choice",
+    q: "Как спросить по-английски «Кто это?» (указывая на фото)?", audio: "Who's that?",
+    opts: ["Who's that?", "What is it?", "How much is it?"], ans: 0 },
+  { id: 9, title: "Это моя мама!", topic: "Family", icon: "👩", type: "scramble",
+    q: "Собери ответ Марьи: «Это моя мама!»", audio: "That's my mum!",
+    words: ["That's", "my", "mum!"], ansStr: "That's my mum!" },
+  { id: 10, title: "Девочка рядом", topic: "Family", icon: "👧", type: "choice",
+    q: "Переведи вопрос: 'Who's the girl next to her?'", audio: "Who's the girl next to her?",
+    opts: ["Кто эта девочка рядом с ней?", "Где её сестра?", "Как зовут эту девочку?"], ans: 0 },
+  { id: 11, title: "Сестра Ольга", topic: "Family", icon: "👭", type: "choice",
+    q: "Кто на фотографии стоит рядом с мамой Марьи?", audio: "That's my sister, Olga!",
+    opts: ["Her sister Olga", "Her brother Yura", "Her grandma"], ans: 0 },
+  { id: 12, title: "Комплимент", topic: "Family", icon: "✨", type: "scramble",
+    q: "Собери фразу Матвея: «Она очень красивая»", audio: "She's very beautiful.",
+    words: ["She's", "very", "beautiful."], ansStr: "She's very beautiful." },
+  { id: 13, title: "Найди слово", topic: "Family", icon: "🔍", type: "choice",
+    q: "Как по-английски «рядом с ней»?", audio: "next to her",
+    opts: ["next to her", "for a minute", "of course"], ans: 0 },
+  { id: 14, title: "Аудио-загадка 2", topic: "Family", icon: "🎧", type: "audio_choice",
+    q: "Послушай и выбери правильный ответ:", audio: "That's my sister, Olga!",
+    opts: ["Это моя сестра, Ольга!", "Это мой папа!", "С днём рождения, Оля!"], ans: 0 },
+
+  // Block 3: Offering and thanking (15-20)
+  { id: 15, title: "С днём рождения!", topic: "Offering & thanking", icon: "🎂", type: "choice",
+    q: "Как Юра поздравил Олю?", audio: "Happy Birthday to you, Olya!",
+    opts: ["Happy Birthday to you, Olya!", "Happy New Year, Olya!", "You're welcome, Olya!"], ans: 0 },
+  { id: 16, title: "Это для тебя!", topic: "Offering & thanking", icon: "🎁", type: "scramble",
+    q: "Собери фразу: «Это для тебя!»", audio: "This is for you!",
+    words: ["This", "is", "for", "you!"], ansStr: "This is for you!" },
+  { id: 17, title: "Как мило!", topic: "Offering & thanking", icon: "🥰", type: "choice",
+    q: "Что воскликнула Оля, увидев подарок?", audio: "Oh, how sweet! What is it?",
+    opts: ["Oh, how sweet! What is it?", "Anything else?", "Sorry, I haven't got it."], ans: 0 },
+  { id: 18, title: "Что в коробке?", topic: "Offering & thanking", icon: "🪆", type: "choice",
+    q: "Что Юра подарил Оле в диалоге №5?", audio: "It's a doll!",
+    opts: ["A doll (куклу)", "A burger (бургер)", "A red pencil (красный карандаш)"], ans: 0 },
+  { id: 19, title: "Она чудесная!", topic: "Offering & thanking", icon: "💖", type: "scramble",
+    q: "Собери ответ Оли: «Она чудесная! Спасибо!»", audio: "It's lovely! Thank you!",
+    words: ["It's", "lovely!", "Thank", "you!"], ansStr: "It's lovely! Thank you!" },
+  { id: 20, title: "Аудио-загадка 3", topic: "Offering & thanking", icon: "🎧", type: "audio_choice",
+    q: "Послушай и выбери перевод:", audio: "Oh, how sweet! What is it?",
+    opts: ["О, как мило! Что это?", "Сколько это стоит?", "Кто эта девочка?"], ans: 0 },
+
+  // Block 4: Ordering food & Menu (21-30)
+  { id: 21, title: "В кафе", topic: "Ordering food", icon: "🧑‍🍳", type: "choice",
+    q: "С какой фразы продавец начинает разговор в кафе?", audio: "Hi! Can I help you?",
+    opts: ["Hi! Can I help you?", "Who's that?", "It's a doll!"], ans: 0 },
+  { id: 22, title: "Заказ в кафе", topic: "Ordering food", icon: "🍔", type: "choice",
+    q: "Что заказал покупатель сначала в диалоге №7?", audio: "Can I have two burgers and two lemonades, please?",
+    opts: ["Two burgers and two lemonades", "Pizza and orange juice", "Chicken and ice cream"], ans: 0 },
+  { id: 23, title: "Что-нибудь ещё?", topic: "Ordering food", icon: "🍟", type: "choice",
+    q: "Как продавец спрашивает «Что-нибудь ещё?»", audio: "Anything else?",
+    opts: ["Anything else?", "How much is it?", "What is it?"], ans: 0 },
+  { id: 24, title: "Картошка фри", topic: "Ordering food", icon: "🥔", type: "scramble",
+    q: "Собери фразу: «Можно мне немного картошки фри, пожалуйста?»", audio: "Can I have some chips, please?",
+    words: ["Can", "I", "have", "some", "chips,", "please?"], ansStr: "Can I have some chips, please?" },
+  { id: 25, title: "Сколько стоит?", topic: "Ordering food", icon: "💰", type: "choice",
+    q: "Как спросить «Сколько это стоит?»", audio: "How much is it?",
+    opts: ["How much is it?", "Who's that?", "Can you give me a ruler?"], ans: 0 },
+  { id: 26, title: "Меню: Цены 1", topic: "Menu", icon: "🍕", type: "choice",
+    q: "Посмотри на меню (стр. 91). Сколько стоит Pizza?", audio: "Pizza is five pounds.",
+    opts: ["£5", "£3", "£7"], ans: 0 },
+  { id: 27, title: "Меню: Цены 2", topic: "Menu", icon: "🍗", type: "choice",
+    q: "Какое блюдо самое дорогое в меню на странице 91 (£7)?", audio: "Chicken is seven pounds.",
+    opts: ["Chicken", "Sausages", "Rice"], ans: 0 },
+  { id: 28, title: "Меню: Напитки", topic: "Menu", icon: "🧃", type: "choice",
+    q: "Сколько стоит Orange Juice в меню?", audio: "Orange Juice is one pound fifty.",
+    opts: ["£1.50", "£1", "£2"], ans: 0 },
+  { id: 29, title: "Считаем заказ!", topic: "Menu", icon: "🧮", type: "choice",
+    q: "Посчитай по меню: Burger (£3) + Lemonade (£1) + Ice cream (£1) = ?", audio: "Three plus one plus one equals five.",
+    opts: ["£5", "£4", "£6"], ans: 0 },
+  { id: 30, title: "Финальный Босс", topic: "All Topics", icon: "👑", type: "scramble",
+    q: "Собери фразу: «Да, конечно. С вас 100 рублей.»", audio: "Yes, of course. That's 100 rubles.",
+    words: ["Yes,", "of", "course.", "That's", "100", "rubles."], ansStr: "Yes, of course. That's 100 rubles." }
+];
+
+let completedGames = new Set();
+let stars = 0;
+let currentGame = null;
+let builtWords = [];
+
+const prizes = [
+  { req: 50, icon: "🎈", name: "Воздушный шар знаний" },
+  { req: 100, icon: "🧸", name: "Плюшевый мишка Spotlight" },
+  { req: 150, icon: "🍕", name: "Золотая пицца из меню" },
+  { req: 200, icon: "🚀", name: "Ракета полиглота" },
+  { req: 250, icon: "💎", name: "Алмаз грамматики" },
+  { req: 300, icon: "👑", name: "Корона Чемпиона!" }
+];
+
+function renderGrid() {
+  const grid = document.getElementById('grid-view');
+  grid.innerHTML = '';
+  gamesData.forEach(g => {
+    const isDone = completedGames.has(g.id);
+    const card = document.createElement('div');
+    card.className = 'game-card' + (isDone ? ' completed' : '');
+    card.innerHTML = `
+      <span class="game-num">Игра #${g.id}</span>
+      <div class="game-icon">${g.icon}</div>
+      <div class="game-title">${g.title}</div>
+      <div class="game-topic">${g.topic}</div>
+      <div class="game-stars">${isDone ? '✅ 10 / 10 ⭐' : '☆ 0 / 10 ⭐'}</div>
+    `;
+    card.onclick = () => startGame(g);
+    grid.appendChild(card);
+  });
+}
+
+function startGame(g) {
+  currentGame = g;
+  builtWords = [];
+  document.getElementById('grid-view').style.display = 'none';
+  document.getElementById('play-view').style.display = 'block';
+  document.getElementById('play-badge').textContent = `Игра ${g.id} / 30 • ${g.topic}`;
+  document.getElementById('feedback').textContent = '';
+
+  const box = document.getElementById('play-content');
+  let html = `
+    <div style="font-size:3rem;">${g.icon}</div>
+    <div class="question-text">${g.q}</div>
+    <button class="audio-btn" onclick="speak('${g.audio.replace(/'/g, "\'")}')">🔊 Послушать озвучку</button>
+  `;
+
+  if (g.type === 'choice' || g.type === 'audio_choice') {
+    html += `<div class="options-grid">`;
+    g.opts.forEach((opt, idx) => {
+      html += `<button class="opt-btn" onclick="checkChoice(${idx}, this)">${opt}</button>`;
+    });
+    html += `</div>`;
+  } else if (g.type === 'scramble') {
+    const shuffled = [...g.words].sort(() => Math.random() - 0.5);
+    html += `
+      <div class="answer-slots" id="answer-slots"></div>
+      <div class="word-bank" id="word-bank">
+        ${shuffled.map((w, i) => `<span class="word-chip" id="chip-${i}" onclick="pickWord('${w.replace(/'/g, "\'")}', ${i})">${w}</span>`).join('')}
+      </div>
+      <div style="margin-top:15px;">
+        <button class="btn-nav" onclick="resetScramble()">🔄 Сбросить</button>
+        <button class="audio-btn" style="background:linear-gradient(45deg,#10b981,#059669);" onclick="checkScramble()">✅ Проверить</button>
+      </div>
+    `;
+  }
+  box.innerHTML = html;
+  if (g.type === 'audio_choice') speak(g.audio);
+}
+
+function checkChoice(idx, btn) {
+  if (idx === currentGame.ans) {
+    btn.classList.add('correct');
+    winGame();
+  } else {
+    btn.classList.add('wrong');
+    sfxError();
+    document.getElementById('feedback').innerHTML = '<span style="color:#dc2626;">❌ Попробуй ещё раз!</span>';
+  }
+}
+
+function pickWord(word, idx) {
+  builtWords.push({ word, idx });
+  document.getElementById(`chip-${idx}`).classList.add('used');
+  renderSlots();
+}
+
+function renderSlots() {
+  const slots = document.getElementById('answer-slots');
+  slots.innerHTML = builtWords.map((item, pos) =>
+    `<span class="slot-chip" onclick="removeSlot(${pos})">${item.word}</span>`
+  ).join('');
+}
+
+function removeSlot(pos) {
+  const removed = builtWords.splice(pos, 1)[0];
+  document.getElementById(`chip-${removed.idx}`).classList.remove('used');
+  renderSlots();
+}
+
+function resetScramble() {
+  startGame(currentGame);
+}
+
+function checkScramble() {
+  const res = builtWords.map(x => x.word).join(' ');
+  if (res === currentGame.ansStr) {
+    winGame();
+  } else {
+    sfxError();
+    document.getElementById('feedback').innerHTML = '<span style="color:#dc2626;">❌ Пока не совсем точно. Проверь порядок слов!</span>';
+  }
+}
+
+function winGame() {
+  sfxSuccess();
+  speak(currentGame.audio);
+  if (!completedGames.has(currentGame.id)) {
+    completedGames.add(currentGame.id);
+    stars += 10;
+    updateStats();
+  }
+  const nextId = currentGame.id < 30 ? currentGame.id + 1 : null;
+  document.getElementById('feedback').innerHTML = `
+    <div style="color:#16a34a; margin-bottom:10px;">🎉 Молодец! +10 звёзд!</div>
+    ${nextId ? `<button class="btn-nav" style="background:#22c55e; color:white;" onclick="startGame(gamesData[${nextId - 1}])">Следующая игра #${nextId} ➡</button>` : `<button class="btn-nav" style="background:#f59e0b; color:white;" onclick="switchTab('cert')">🎓 Получить Сертификат!</button>`}
+  `;
+}
+
+function closeGame() {
+  document.getElementById('play-view').style.display = 'none';
+  document.getElementById('grid-view').style.display = 'grid';
+  renderGrid();
+}
+
+function updateStats() {
+  document.getElementById('star-count').textContent = stars;
+  document.getElementById('done-count').textContent = completedGames.size;
+  document.getElementById('cert-stars').textContent = stars;
+  document.getElementById('cert-games').textContent = completedGames.size;
+  renderPrizes();
+}
+
+function renderPrizes() {
+  const shelf = document.getElementById('prizes-shelf');
+  shelf.innerHTML = prizes.map(p => {
+    const unlocked = stars >= p.req;
+    return `
+      <div class="prize-item ${unlocked ? '' : 'locked'}">
+        <div style="font-size:2.8rem;">${unlocked ? p.icon : '🔒'}</div>
+        <div style="font-weight:bold; margin:6px 0;">${p.name}</div>
+        <div style="font-size:0.85rem; color:#b45309;">${unlocked ? '✅ Открыто!' : `Нужно ${p.req} ⭐`}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openChest() {
+  initAudio();
+  const unlockedCount = prizes.filter(p => stars >= p.req).length;
+  const st = document.getElementById('chest-status');
+  if (unlockedCount === 0) {
+    sfxError();
+    st.textContent = `У тебя пока ${stars} ⭐. Набери 50 ⭐ (пройди 5 игр), чтобы открыть первый подарок!`;
+  } else {
+    sfxSuccess();
+    st.textContent = `🎉 Ура! Открыто подарков: ${unlockedCount} из 6! Продолжай собирать звёзды!`;
+  }
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelector('.t-' + tab).classList.add('active');
+  if (tab === 'games') closeGame();
+  if (tab === 'gift') renderPrizes();
+}
+
+renderGrid();
+renderPrizes();
+</script>
+</body>
+</html>
